@@ -1,0 +1,24 @@
+{
+  "name": "calcolapro-codice-fiscale",
+  "version": "1.0.0",
+  "description": "Calcolo, validazione, omocodia e decodifica del codice fiscale italiano. Zero dipendenze, Node.js e browser.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "codice fiscale",
+    "codice-fiscale",
+    "italian tax code",
+    "italy",
+    "validazione",
+    "omocodia",
+    "calcolo codice fiscale",
+    "codice fiscale inverso"
+  ],
+  "homepage": "https://calcolapro.com/calcolo-codice-fiscale/",
+  "author": "CalcolaPro <info@calcolapro.com> (https://calcolapro.com/)",
+  "license": "MIT"
+}
