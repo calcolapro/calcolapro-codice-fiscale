@@ -7,12 +7,14 @@ Libreria JavaScript **senza dipendenze** per calcolare, validare e decodificare 
 - [Calcolo del codice fiscale online](https://calcolapro.com/calcolo-codice-fiscale/) (con elenco completo dei comuni ISTAT)
 - [Codice fiscale inverso](https://calcolapro.com/codice-fiscale-inverso/): data di nascita, sesso e comune partendo dal codice
 
+**Demo:** [controllo di più codici fiscali insieme](https://calcolapro.github.io/calcolapro-codice-fiscale/), con esportazione in CSV.
+
 > *English summary below.*
 
 ## Installazione
 
 ```bash
-npm install calcolapro-codice-fiscale
+npm install github:calcolapro/calcolapro-codice-fiscale
 ```
 
 Oppure nel browser, senza build:

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controllo di più codici fiscali insieme (demo della libreria)</title>
+<meta name="description" content="Incolla una lista di codici fiscali: la pagina controlla formato e carattere finale, legge data di nascita e sesso e riconosce gli omocodici. Esporta in CSV.">
+<link rel="canonical" href="https://calcolapro.github.io/calcolapro-codice-fiscale/">
+<style>
+:root{--v:#0b8a5f;--t:#0f172a;--g:#475569;--l:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--t);background:#f8fafc}
+main{max-width:860px;margin:0 auto;padding:32px 18px 60px}h1{font-size:1.8rem;line-height:1.2;margin:0 0 10px}h2{font-size:1.2rem;margin:34px 0 8px}
+label{font-weight:600;display:block;margin:20px 0 6px}textarea{width:100%;min-height:150px;font:15px/1.5 ui-monospace,Consolas,monospace;padding:12px;border:1px solid #94a3b8;border-radius:10px;background:#fff}
+button{font:600 15px system-ui;padding:11px 18px;border-radius:10px;border:1px solid var(--v);background:var(--v);color:#fff;cursor:pointer;margin:12px 8px 0 0}button.b{background:#fff;color:var(--v)}
+.w{overflow-x:auto;margin-top:18px}table{border-collapse:collapse;width:100%;background:#fff;font-size:.92rem}th,td{border:1px solid var(--l);padding:8px 10px;text-align:left;white-space:nowrap}th{background:#f1f5f9}
+.ok{color:var(--v);font-weight:600}.no{color:#b91c1c;font-weight:600}pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow-x:auto;font-size:.88rem}p.s{color:var(--g)}a{color:#0b6b4b}
+</style>
+</head>
+<body>
+<main>
+<h1>Controlla più codici fiscali insieme</h1>
+<p>Incolla una colonna di Excel o una lista, un codice per riga. Per ogni codice vedi se il formato e il carattere di controllo sono corretti, la data di nascita, il sesso, il codice del comune e se si tratta di un omocodico.</p>
+<p class="s">Il controllo avviene nel tuo browser: i codici non vengono inviati né salvati.</p>
+<label for="t">Codici fiscali</label>
+<textarea id="t" spellcheck="false" autocomplete="off">RSSMRA80A01H501U
+RSSMRA80A01H50MM
+RSSMRA80A01H501X</textarea>
+<button type="button" id="c">Controlla</button><button type="button" id="e" class="b">Scarica CSV</button>
+<p id="r" role="status"></p>
+<div class="w"><table><thead><tr><th>Codice</th><th>Esito</th><th>Nascita</th><th>Sesso</th><th>Comune o Stato</th><th>Omocodico</th></tr></thead><tbody id="b"></tbody></table></div>
+<h2>Che cosa dice il controllo, e che cosa no</h2>
+<p>Un codice «corretto» rispetta la struttura e il carattere finale. Non significa che sia stato attribuito a una persona: questo lo può confermare solo l'Agenzia delle Entrate con il suo servizio di verifica. Il secolo di nascita è stimato, perché il codice contiene solo due cifre dell'anno.</p>
+<h2>Come funziona</h2>
+<p>La pagina è una dimostrazione della libreria JavaScript <a href="https://github.com/calcolapro/calcolapro-codice-fiscale">calcolapro-codice-fiscale</a>, senza dipendenze e con licenza MIT. Per usarla nel tuo progetto bastano poche righe:</p>
+<pre>&lt;script src="index.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  CodiceFiscale.valida("RSSMRA80A01H501U");      // true
+  CodiceFiscale.decodifica("RSSMRA80A01H501U");  // dataNascita: "1980-01-01", sesso: "M" ...
+&lt;/script&gt;</pre>
+<p>Il codice «H501» indica Roma: per risalire al nome di un comune o di uno Stato estero c'è il calcolo inverso su <a href="https://calcolapro.com/codice-fiscale-inverso/">calcolapro.com</a>, dello stesso autore.</p>
+</main>
+<script src="index.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},righe=[];
+  function data(s){var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+  function controlla(){
+    righe=$("t").value.split(/[\s,;]+/).filter(Boolean).slice(0,5000).map(function(x){
+      var c=x.toUpperCase();
+      if(!CodiceFiscale.valida(c))return[c,c.length!==16?"Errato: "+c.length+" caratteri":"Errato","","","",""];
+      var d=CodiceFiscale.decodifica(c);return[c,"Corretto",data(d.dataNascita),d.sesso,d.codiceCatastale,d.omocodico?"Sì":"No"];
+    });
+    var b=$("b");b.textContent="";
+    righe.forEach(function(r){var tr=document.createElement("tr");r.forEach(function(v,i){var td=document.createElement("td");td.textContent=v;if(i===1)td.className=v==="Corretto"?"ok":"no";tr.appendChild(td)});b.appendChild(tr)});
+    var ok=righe.filter(function(r){return r[1]==="Corretto"}).length;
+    $("r").textContent=righe.length+" codici letti: "+ok+" corretti, "+(righe.length-ok)+" da controllare.";
+  }
+  $("c").onclick=controlla;
+  $("e").onclick=function(){controlla();var q=function(v){return'"'+(/^[=+\-@]/.test(v)?"'":"")+v.replace(/"/g,'""')+'"'};
+    var csv="\ufeff"+[["Codice","Esito","Nascita","Sesso","Comune o Stato","Omocodico"]].concat(righe).map(function(r){return r.map(q).join(";")}).join("\r\n");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="codici-fiscali.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)};
+  controlla();
+})();
+</script>
+</body>
+</html>
